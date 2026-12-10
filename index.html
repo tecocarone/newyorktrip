@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sábado em Nova York</title>
+<meta name="claude:search" content="Roteiro ao vivo de um dia em Nova York no Natal, em forma de linha do tempo: cada parada é um card ilustrado que cresce e gira ao chegar no centro da tela, com horário, transporte, botões de mapa e rota, dicas de foto e checklist. No dia, abre na parada do horário atual. Visual noturno marrom, bege e bordô com neve caindo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: warm, festive, a friend holding the plan on a cold night
+   IDEA: a drum of illustrated day-pass tickets that turns as you scroll; the one in the middle is the one you're living
+   PICTURE: each stop's illustration on its ticket, transport drawn on the stub; snow over espresso night
+   COLOUR and TYPE: espresso brown, beige, white, burgundy, a little gold; DM Serif Display + Figtree
+   LAYOUT: phone-first single column, sticky clock, timeline drum, floating "agora" bar */
+:root{color-scheme:dark;--bg:#1d110d;--bg2:#2a1914;--card:#f6ecdd;--dark:#3b2418;--mid:#7a4e32;--burg:#7a1d29;--gold:#d2a85c;--line:#4a2e22;--soft:#cdb89c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#3a1a17 0,var(--bg) 60%) fixed,var(--bg);color:var(--card);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+a{color:inherit}.btn{font:600 14px Figtree,sans-serif;min-height:42px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;padding:0 16px;text-decoration:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px max(16px,calc(50% - 340px));background:linear-gradient(#1d110dee,#1d110d00)}
+.bar h1{font-size:22px}.bar h1 em{color:var(--gold)}
+.clock{font:600 14px Figtree;color:var(--gold);white-space:nowrap}
+.rail{position:fixed;left:max(8px,calc(50% - 372px));top:70px;bottom:110px;width:4px;border-radius:2px;background:var(--line);z-index:2}
+.rail i{position:absolute;left:0;right:0;top:0;border-radius:2px;background:var(--gold);height:0}
+main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:10px 16px 160px 30px;perspective:1100px}
+</style>
+<header class="bar"><h1>Sábado em <em>Nova York</em></h1><span class="clock" id="clock">NY --:--</span></header>
+<div class="rail" aria-hidden="true"><i id="railfill"></i></div>
+<main id="main">
+
+<style>
+.tk{position:relative;margin:0 0 34px;transform-origin:50% 50%;will-change:transform;transition:box-shadow .3s}
+.tk .in{color-scheme:light;background:var(--card);color:var(--dark);border-radius:26px;overflow:hidden;box-shadow:0 22px 50px #0009}
+.tk.past .in{filter:saturate(.6)}
+.tk.now .in{outline:4px solid var(--gold);outline-offset:4px}
+.pic{position:relative;aspect-ratio:16/9;overflow:hidden;background:#3b2418}
+.pic .art{width:100%;height:115%;object-fit:cover;display:block;transform:translateY(var(--py,0));transition:transform .1s linear}
+.time{position:absolute;left:14px;top:14px;background:var(--burg);color:#fff4e6;font:700 17px Figtree;padding:6px 14px;border-radius:999px;white-space:nowrap}
+.badge{position:absolute;right:14px;top:14px;background:var(--gold);color:var(--dark);font:700 13px Figtree;padding:6px 12px;border-radius:999px;display:none}
+.tk.now .badge{display:block}
+.guide{position:absolute;right:14px;bottom:10px;width:58px;height:58px;border-radius:50%;border:3px solid var(--card);background:#e3d2b8}
+.body{padding:18px 20px 16px}
+.body h2{font-size:clamp(27px,6.5vw,36px);padding-right:60px}
+.pl{color:var(--mid);font-weight:500;margin:4px 0 0}
+.perf{border-top:2px dashed #cdb89c;margin:16px -20px 14px;position:relative}
+.perf::before,.perf::after{content:"";position:absolute;top:-14px;width:26px;height:26px;border-radius:50%;background:var(--bg)}
+.perf::before{left:-13px}.perf::after{right:-13px}
+.how{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
+.how img{width:120px;height:62px;object-fit:contain;animation:ride 3.4s ease-in-out infinite}
+@keyframes ride{50%{transform:translateX(6px)}}
+.legs div{display:flex;gap:8px;align-items:center;font-weight:500;font-size:15px;margin:3px 0}
+.ic{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 12px Figtree;background:#e7d6bd;color:var(--dark)}
+.ic.R{background:#fccc0a;color:#111}.ic.E{background:#0039a6;color:#fff}
+.note{border-left:3px solid var(--gold);padding-left:10px;margin:10px 0 0;font-size:15px}
+details.tip{margin-top:12px;background:#ecdcc4;border-radius:14px;padding:2px 14px}
+details.tip summary{cursor:pointer;min-height:42px;display:flex;align-items:center;font-weight:700;color:var(--burg)}
+details.tip p{margin:0 0 12px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.p{background:var(--burg);color:#fff4e6}.g{background:#e7d6bd;color:var(--dark)}
+.done{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;min-height:42px}
+.done input{width:20px;height:20px;accent-color:#7a1d29}
+.intro .body h2{padding-right:0}
+.cd{font:700 clamp(40px,11vw,58px)/1 Figtree;color:var(--burg);margin:10px 0 2px;white-space:nowrap}
+.crew{display:flex;margin:14px 0 4px}.crew img{width:52px;height:52px;border-radius:50%;border:3px solid var(--card);margin-right:-8px;background:#e3d2b8}
+.chk label{display:flex;gap:12px;align-items:center;min-height:42px;font-weight:500;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:#7a1d29;flex:none}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.links a{background:#ecdcc4;border-radius:14px;padding:10px 12px;text-decoration:none;font-weight:600;font-size:14px}
+.links a span{display:block;font-weight:400;color:var(--mid);font-size:13px}
+</style>
+<div id="tl"></div>
+
+<style>
+.sim{color:var(--soft);font-size:14px;margin-top:10px}
+.sim summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.sim input[type=range]{width:100%;accent-color:#d2a85c}
+footer{margin-top:20px;color:#a88c73;font-size:13px}
+.now-bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;width:min(680px,calc(100% - 24px));background:var(--burg);color:#fff4e6;border-radius:22px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 14px 40px #000a}
+.now-bar .t{flex:1;line-height:1.25}.now-bar small{opacity:.8;font-size:13px}.now-bar b{display:block;font-size:16px}
+.now-bar .c{font:700 20px Figtree;white-space:nowrap}
+.now-bar button{background:var(--gold);color:var(--dark)}
+</style>
+<details class="sim"><summary>Testar outro horário (ver o site como no dia)</summary>
+  <label><input type="checkbox" id="simOn"> Simular sábado às <b id="simT">12h00</b></label>
+  <input type="range" id="simR" min="480" max="1500" step="5" value="720" aria-label="Horário simulado">
+</details>
+<footer>Feito pra Jared, Geanne, Nana, Gabi, Nyck e Teco · horários de Nova York · emergência: 911</footer>
+</main>
+<div class="now-bar" id="nowbar"><div class="t"><small id="nbl">Agora</small><b id="nbt">—</b></div><span class="c" id="nbc">--</span><button class="btn" id="go">Ir pra agora</button></div>
+
+<script>
+{
+const TRIP = "2026-12-12";
+const NAMES = {1:"Jared",2:"Geanne",3:"Nana",4:"Gabi",5:"Nyck",6:"Teco"};
+const enc = encodeURIComponent;
+const map = q => `https://www.google.com/maps/search/?api=1&query=${enc(q)}`;
+const dir = (d, m, o) => `https://www.google.com/maps/dir/?api=1${o ? "&origin=" + enc(o) : ""}&destination=${enc(d)}&travelmode=${m}`;
+const HOME = "40 Fairway Rd, Newark, DE";
+const SG = "St. George Ferry Terminal, Staten Island, NY";
+const IC = {car:"", boat:"", walk:""};
+const S = [
+ {t:"09:00",title:"Saída — casa das meninas",who:5,pl:"40 Fairway Rd · Newark, DE",legs:[["car","Explorer do Nyck · I-95 → NJ Turnpike → Goethals · ~2h15"]],
+  route:[dir(SG,"driving",HOME),"Rota até o ferry"],mapq:HOME,tip:"Foto do grupo com a Explorer antes de sair: celular apoiado no capô e timer de 10 segundos."},
+ {t:"11:15",title:"Estacionar no ferry",who:5,pl:"St. George Ferry Terminal · Staten Island",notes:["Estacionamento municipal ao lado do terminal; confirmem o valor na entrada"],
+  route:[dir(SG,"driving"),"Rota até o estacionamento"],mapq:"St. George Ferry Terminal parking, Staten Island"},
+ {t:"11:30",title:"Staten Island Ferry",who:5,pl:"St. George → Whitehall (Manhattan)",legs:[["boat","Grátis · 25 min · barco a cada 30 min"]],
+  notes:["Lado ESQUERDO do barco pra ver a Estátua da Liberdade"],route:[dir("Whitehall Terminal, New York","transit",SG),"Ver travessia"],mapq:SG,
+  tip:"A Estátua fica mais perto uns 10 a 15 minutos depois da saída. Na chegada, vão pra frente do barco: o skyline de Lower Manhattan vai crescendo na frente de vocês."},
+ {t:"12:15",title:"Almoço em Chinatown",who:1,pl:"Descendo na Canal St",legs:[["R","Whitehall St → Canal St · ~10 min"]],
+  route:[dir("Canal St Station, New York","transit","Whitehall St-South Ferry Station"),"Rota de metrô"],mapq:"Chinatown, Manhattan",
+  tip:"A Doyers Street, aquela rua curvinha, e as lanternas da Mott Street rendem as melhores fotos do bairro."},
+ {t:"14:15",title:"The Vessel",who:2,pl:"20 Hudson Yards · ingresso com horário",legs:[["E","Canal St → 34 St–Penn Station + ~10 min a pé"]],
+  notes:["~US$ 13–14 por pessoa"],route:[dir("Vessel, 20 Hudson Yards, New York","transit"),"Rota até o Vessel"],mapq:"Vessel, 20 Hudson Yards, New York",
+  links:[["Ingressos",`https://www.google.com/search?q=${enc("Vessel Hudson Yards tickets")}`]],
+  tip:"Do chão, fiquem no centro e apontem a câmera pra cima: a colmeia fica simétrica. Lá de cima, tirem uma foto olhando pra baixo pelo vão central."},
+ {t:"15:40",title:"One World Observatory",who:3,pl:"117 West St · entrada às 16h00 (reservado)",legs:[["E","34 St–Penn Station → World Trade Center"]],
+  notes:["Pôr do sol ~16h30"],route:[dir("One World Observatory, New York","transit"),"Rota até o One World"],mapq:"One World Observatory, New York",
+  tip:"Encostem o celular no vidro e usem roupa escura pra não aparecer reflexo. O melhor momento é logo antes das 16h30, quando a cidade começa a acender."},
+ {t:"17:30",title:"Christmas Village",who:4,pl:"Bryant Park · lojinhas até 20h",legs:[["R","Cortlandt St → Times Sq–42 St + ~8 min a pé"]],
+  route:[dir("Bank of America Winter Village at Bryant Park","transit"),"Rota até o Bryant Park"],mapq:"Bank of America Winter Village at Bryant Park",
+  tip:"Fotografem a pista de patinação com a árvore do parque atrás. Os leões da biblioteca (NYPL), na 5ª Avenida, ficam a um minuto dali."},
+ {t:"18:45",title:"Café Louis Vuitton",who:4,pl:"6 E 57th St · 4º andar · fecha às 20h",legs:[["walk","Subindo a 5ª Avenida · ~15 min"]],
+  notes:["Sem mesa? A loja de chocolate fica no mesmo prédio"],route:[dir("Louis Vuitton, 6 E 57th St, New York","walking"),"Rota a pé"],mapq:"Louis Vuitton 6 E 57th St New York",
+  links:[["Página do café","https://us.louisvuitton.com/eng-us/point-of-sale/usa/louis-vuitton-new-york-5th-avenue-le-cafe"]],
+  tip:"A fachada fica na esquina da 57th com a 5ª. Tirem a foto de baixo pra cima, do outro lado da rua."},
+ {t:"19:45",title:"Central Park",who:4,pl:"Entrada da 5th Ave com a 59th St",legs:[["walk","~5 min a pé"]],
+  route:[dir("Gapstow Bridge, Central Park, New York","walking"),"Rota até a Gapstow Bridge"],mapq:"Gapstow Bridge, Central Park",
+  tip:"Na Gapstow Bridge, ao lado do lago The Pond, o skyline aparece por trás da ponte. Fica a uns 5 minutos da entrada."},
+ {t:"20:10",title:"Rockefeller + Saks",who:6,pl:"5th Ave entre 49th e 50th St",legs:[["walk","Descendo a 5ª Avenida · ~12 min"]],
+  notes:["Show de luzes da Saks: 17h–23h, a cada 10 min","Chocolate quente: truck da Glace (confirmar no Instagram)"],
+  route:[dir("Rockefeller Center Christmas Tree, New York","walking"),"Rota a pé"],mapq:"Rockefeller Center Christmas Tree",
+  tip:"Pelo Channel Gardens, os anjos levam o olhar até a árvore. Usem o modo noite e segurem o celular parado uns 3 segundos."},
+ {t:"20:45",title:"Jantar no Bill's",who:6,pl:"16 W 51st St · reserva pra 6",route:[dir("Bill's Bar & Burger, 16 W 51st St, New York","walking"),"Rota a pé"],mapq:"Bill's Bar & Burger Rockefeller Center"},
+ {t:"22:00",title:"Volta",who:6,pl:"Metrô → ferry das 22h30 → Explorer",legs:[["R","49 St → Whitehall St · ~25 min"],["boat","Ferry 24h · a cada 30 min"],["car","St. George → Newark · chegada ~1h"]],
+  route:[dir("Whitehall Terminal, New York","transit"),"Rota até o ferry"],mapq:"Whitehall Terminal, New York",links:[["Rota pra casa",dir(HOME,"driving",SG)]],
+  tip:"Na volta, a Estátua iluminada fica do lado direito do barco."}
+];
+
+const IMG = ["saida","estrada","ferry","chinatown","vessel","oneworld","bryant","lv","centralpark","rockefeller","bills","volta"];
+const TR = {car:"t_car.png",boat:"t_ferry.png",R:"t_subwayR.png",E:"t_subwayE.png",walk:"t_walk.png"};
+const END = 25 * 60;
+const TODO = ["Ingressos do Vessel (14h15)","Mesa pra 6 no Bill's (20h45)","Mesa no café da LV (opcional)","Cartão por aproximação pro metrô (OMNY)","Casacos, luvas e carregador portátil","Salvar este site no celular"];
+const mins = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+const fmt = m => { m = ((m % 1440) + 1440) % 1440; return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`; };
+const dur = m => m >= 1440 ? `${Math.floor(m / 1440)}d ${Math.floor(m % 1440 / 60)}h` : m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}` : `${m} min`;
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} } };
+const done = store.get("ny-done") || {}, chk = store.get("ny-chk") || {};
+const starts = S.map(s => mins(s.t));
+
+const legTxt = ([k, t]) => `<div><span class="ic ${k}">${k === "R" || k === "E" ? k : ""}</span>${t}</div>`;
+const intro = `<article class="tk intro" id="intro"><div class="in"><div class="pic"><img class="art" src="img/abertura.jpg" alt="Os seis pulando com o título Nova York"><span class="time">Antes do dia</span></div>
+<div class="body"><h2 id="ih">Falta pouco!</h2><p class="pl" id="ip">Saída sábado, 12 de dezembro, às 9h00</p><div class="cd" id="icd">--</div>
+<div class="crew">${[1,2,3,4,5,6].map(i => `<img src="assets/a${i}.png" alt="${NAMES[i]}" title="${NAMES[i]}">`).join("")}</div>
+<div class="perf"></div><h3 style="font-size:22px">Antes de sair <small id="chkc" style="font:500 14px Figtree;color:var(--mid)"></small></h3><div class="chk" id="chk"></div>
+<div class="links"><a href="https://www.nyc.gov/sifschedule">Horários do ferry<span>nyc.gov</span></a><a href="https://new.mta.info/">Metrô (MTA)<span>avisos de linha</span></a>
+<a href="https://www.oneworldobservatory.com/plan-your-visit/">One World<span>ingresso das 16h</span></a><a href="https://www.instagram.com/glacenewyork/">Glace<span>onde está o truck</span></a></div></div></div></article>`;
+const card = (s, i) => `<article class="tk" id="s${i}"><div class="in"><div class="pic"><img class="art" src="img/${IMG[i]}.jpg" alt="${s.title}" loading="lazy">
+<span class="time">${fmt(starts[i])}</span><span class="badge">Agora</span><img class="guide" src="assets/a${s.who}.png" alt="Guia: ${NAMES[s.who]}" title="Guia: ${NAMES[s.who]}"></div>
+<div class="body"><h2>${s.title}</h2><p class="pl">${s.pl}</p>
+${s.legs ? `<div class="perf"></div><div class="how"><img src="img/${TR[s.legs[0][0]]}" alt="" aria-hidden="true"><div class="legs">${s.legs.map(legTxt).join("")}</div></div>` : ""}
+${(s.notes || []).map(n => `<div class="note">${n}</div>`).join("")}
+${s.tip ? `<details class="tip"><summary>Dica de foto</summary><p>${s.tip}</p></details>` : ""}
+<div class="row"><a class="btn p" href="${s.route[0]}">${s.route[1]}</a><a class="btn g" href="${map(s.mapq)}">Ver no mapa</a>
+${(s.links || []).map(([l, u]) => `<a class="btn g" href="${u}">${l}</a>`).join("")}
+<label class="done"><input type="checkbox" data-i="${i}" ${done[i] ? "checked" : ""}>Feito</label></div></div></div></article>`;
+const tl = document.getElementById("tl");
+tl.innerHTML = intro + S.map(card).join("");
+tl.addEventListener("change", e => { const t = e.target;
+  if (t.dataset.i != null) { done[t.dataset.i] = t.checked; store.set("ny-done", done); }
+  if (t.dataset.c != null) { chk[t.dataset.c] = t.checked; store.set("ny-chk", chk); drawChk(); } });
+const drawChk = () => { document.getElementById("chk").innerHTML = TODO.map((t, i) => `<label><input type="checkbox" data-c="${i}" ${chk[i] ? "checked" : ""}>${t}</label>`).join("");
+  document.getElementById("chkc").textContent = `· ${TODO.filter((_, i) => chk[i]).length} de ${TODO.length}`; };
+drawChk();
+
+const simOn = document.getElementById("simOn"), simR = document.getElementById("simR");
+const nyNow = () => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  const real = { date: `${p.year}-${p.month}-${p.day}`, m: +p.hour * 60 + +p.minute };
+  return simOn.checked ? { date: TRIP, m: +simR.value, real } : { ...real, real };
+};
+const utc = d => { const [y, m, dd] = d.split("-").map(Number); return Date.UTC(y, m - 1, dd); };
+let cur = -1, lastCur = null;
+
+function status() {
+  const n = nyNow(), dd = Math.round((utc(TRIP) - utc(n.date)) / 864e5);
+  const tm = dd === -1 && n.m < 300 ? n.m + 1440 : n.m;
+  document.getElementById("clock").textContent = `NY ${fmt(n.real.m)}${simOn.checked ? " · teste " + fmt(n.m) : ""}`;
+  document.getElementById("simT").textContent = fmt(+simR.value);
+  const before = dd > 0 || (dd === 0 && tm < starts[0]);
+  const after = dd < -1 || (dd === -1 && n.m >= 300) || (dd <= 0 && tm >= END);
+  let lbl, title, c;
+  if (before) { cur = -1; const left = dd * 1440 + starts[0] - tm; lbl = "Contagem regressiva"; title = "Saída às 9h00"; c = dur(left);
+    document.getElementById("ih").textContent = dd > 0 ? "Falta pouco!" : "É hoje!"; document.getElementById("icd").textContent = c; }
+  else if (after) { cur = S.length; lbl = "Fim da viagem"; title = "Que dia!"; c = "♥";
+    document.getElementById("ih").textContent = "Que dia!"; document.getElementById("icd").textContent = "♥"; }
+  else { cur = starts.filter(s => s <= tm).length - 1; const nx = S[cur + 1]; lbl = `Agora · próxima: ${nx ? nx.title : "casa"}`; title = S[cur].title;
+    c = dur(Math.max(0, (nx ? starts[cur + 1] : END) - tm)); document.getElementById("ih").textContent = "É hoje!"; document.getElementById("icd").textContent = "Partiu!"; }
+  document.getElementById("nbl").textContent = lbl; document.getElementById("nbt").textContent = title; document.getElementById("nbc").textContent = c;
+  S.forEach((_, i) => { const el = document.getElementById("s" + i); el.classList.toggle("now", i === cur); el.classList.toggle("past", i < cur); });
+  if (cur !== lastCur) { if (lastCur !== null || cur >= 0) goNow(lastCur === null ? "auto" : "smooth"); lastCur = cur; }
+}
+const target = () => cur < 0 ? document.getElementById("intro") : document.getElementById("s" + Math.min(cur, S.length - 1));
+const goNow = (b = "smooth") => target().scrollIntoView({ block: "center", behavior: b });
+document.getElementById("go").addEventListener("click", () => goNow());
+simOn.addEventListener("change", status); simR.addEventListener("input", () => { simOn.checked = true; status(); });
+
+// the drum: cards grow, straighten and brighten as they reach the middle
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cards = [...document.querySelectorAll(".tk")];
+let ticking = false;
+function drum() {
+  ticking = false;
+  const vh = innerHeight, mid = vh / 2;
+  for (const el of cards) {
+    const r = el.getBoundingClientRect();
+    const d = Math.max(-1.4, Math.min(1.4, (r.top + r.height / 2 - mid) / vh));
+    const a = Math.abs(d);
+    if (!still) {
+      const sc = 1.0 - Math.min(0.16, a * 0.2) + (el.classList.contains("now") ? 0.02 : 0);
+      el.style.transform = `rotateX(${(-d * 22).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+      el.style.opacity = (1 - Math.min(0.55, a * 0.6)).toFixed(2);
+      const img = el.querySelector(".pic .art"); if (img) img.style.setProperty("--py", `${(-d * 40 - 20).toFixed(1)}px`);
+    }
+  }
+  const doc = document.documentElement, p = doc.scrollTop / Math.max(1, doc.scrollHeight - vh);
+  document.getElementById("railfill").style.height = `${Math.round(p * 100)}%`;
+}
+const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(drum); } };
+addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
+status(); drum(); setInterval(status, 20000);
+
+// snow
+const cv = document.getElementById("snow"), cx = cv.getContext("2d");
+let fl = [], Wd, Ht;
+const size = () => { const r = devicePixelRatio || 1; Wd = innerWidth; Ht = innerHeight; cv.width = Wd * r; cv.height = Ht * r; cx.setTransform(r, 0, 0, r, 0, 0);
+  fl = Array.from({ length: Math.round(Wd * Ht / 8000) }, () => ({ x: Math.random() * Wd, y: Math.random() * Ht, r: .8 + Math.random() * 2.8, v: .3 + Math.random() * .9, d: Math.random() * 6 })); };
+const snowDraw = tt => { cx.clearRect(0, 0, Wd, Ht);
+  for (const f of fl) { if (!still) { f.y += f.v; f.x += Math.sin(tt / 1400 + f.d) * .35; if (f.y > Ht + 4) { f.y = -4; f.x = Math.random() * Wd; } }
+    cx.globalAlpha = .35 + f.r / 5; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fillStyle = "#fff8ee"; cx.fill(); }
+  if (!still) requestAnimationFrame(snowDraw); };
+addEventListener("resize", size); size(); requestAnimationFrame(snowDraw);
+}
+</script>
+</body>
+</html>
