@@ -6,6 +6,7 @@
 <title>Sábado em Nova York</title>
 <meta name="claude:search" content="Roteiro ao vivo de um dia em Nova York no Natal, em forma de linha do tempo: cada parada é um card ilustrado que cresce e gira ao chegar no centro da tela, com horário, transporte, botões de mapa e rota, dicas de foto e checklist. No dia, abre na parada do horário atual. Visual noturno marrom, bege e bordô com neve caindo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 /* VOICE: warm, festive, a friend holding the plan on a cold night
@@ -79,6 +80,33 @@ details.tip p{margin:0 0 12px;font-size:15px}
 .links a{background:#ecdcc4;border-radius:14px;padding:10px 12px;text-decoration:none;font-weight:600;font-size:14px}
 .links a span{display:block;font-weight:400;color:var(--mid);font-size:13px}
 </style>
+<style>
+.ov{margin:6px 0 40px;background:var(--card);color:var(--dark);border-radius:26px;overflow:hidden;box-shadow:0 22px 50px #0009}
+.ov header{padding:18px 20px 6px}.ov h2{font-size:clamp(26px,6.5vw,34px)}.ov p{margin:4px 0 0;color:var(--mid);font-size:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 20px;scrollbar-width:none}
+.chips button{flex:none;background:#e7d6bd;color:var(--dark);font:600 14px Figtree;min-height:40px;padding:0 14px;border-radius:999px;border:0;cursor:pointer}
+.chips button.on{background:var(--burg);color:#fff4e6}
+.mapw{position:relative;height:min(62vh,520px);background:#e9dcc6}
+#map{position:absolute;inset:0}
+#map .leaflet-tile-pane{filter:sepia(.5) saturate(.75) hue-rotate(-8deg) brightness(.97)}
+.lock{position:absolute;inset:0;z-index:500;display:grid;place-items:center;background:#3b241822;border:0;cursor:pointer;font:600 15px Figtree;color:var(--dark)}
+.lock span{background:#f6ecddee;padding:10px 18px;border-radius:999px;box-shadow:0 6px 20px #0003}
+.done-map{position:absolute;right:12px;top:12px;z-index:600;background:var(--burg);color:#fff4e6;border:0;border-radius:999px;min-height:40px;padding:0 16px;font:600 14px Figtree;display:none;cursor:pointer}
+.mk{width:30px;height:30px;border-radius:50%;background:var(--burg);color:#fff4e6;border:3px solid #f6ecdd;display:grid;place-items:center;font:700 13px Figtree;box-shadow:0 3px 10px #0006}
+.mk.now{background:var(--gold);color:var(--dark);animation:pulse2 1.4s infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 10px #d2a85c44}}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 20px 16px;font-size:13px;color:var(--mid)}
+.key i{display:inline-block;width:22px;height:0;border-top:4px solid;vertical-align:middle;margin-right:6px}
+.leaflet-popup-content{font:15px/1.4 Figtree}.leaflet-popup-content b{font-family:"DM Serif Display",serif;font-weight:400;font-size:18px}
+.leaflet-popup-content a{color:var(--burg);font-weight:600}
+.nomap{padding:40px 20px;text-align:center;color:var(--mid)}
+</style>
+<section class="ov" aria-label="Mapa geral da rota">
+  <header><h2>O caminho do dia</h2><p>Toque num trecho pra ampliar. Os traçados do metrô são aproximados.</p></header>
+  <div class="chips" id="chips"></div>
+  <div class="mapw"><div id="map"></div><button class="lock" id="lock"><span>Toque pra explorar o mapa</span></button><button class="done-map" id="unlock">Pronto</button></div>
+  <div class="key"><span><i style="border-color:#7a4e32;border-top-style:dashed"></i>Carro</span><span><i style="border-color:#d97036"></i>Ferry</span><span><i style="border-color:#e0b100"></i>Metrô R</span><span><i style="border-color:#0039a6"></i>Metrô E</span><span><i style="border-color:#7a1d29;border-top-style:dotted"></i>A pé</span></div>
+</section>
 <div id="tl"></div>
 
 <style>
@@ -99,6 +127,7 @@ footer{margin-top:20px;color:#a88c73;font-size:13px}
 </main>
 <div class="now-bar" id="nowbar"><div class="t"><small id="nbl">Agora</small><b id="nbt">—</b></div><span class="c" id="nbc">--</span><button class="btn" id="go">Ir pra agora</button></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const TRIP = "2026-12-12";
@@ -204,6 +233,7 @@ function status() {
     c = dur(Math.max(0, (nx ? starts[cur + 1] : END) - tm)); document.getElementById("ih").textContent = "É hoje!"; document.getElementById("icd").textContent = "Partiu!"; }
   document.getElementById("nbl").textContent = lbl; document.getElementById("nbt").textContent = title; document.getElementById("nbc").textContent = c;
   S.forEach((_, i) => { const el = document.getElementById("s" + i); el.classList.toggle("now", i === cur); el.classList.toggle("past", i < cur); });
+  if (typeof markNow === "function") markNow();
   if (cur !== lastCur) { if (lastCur !== null || cur >= 0) goNow(lastCur === null ? "auto" : "smooth"); lastCur = cur; }
 }
 const target = () => cur < 0 ? document.getElementById("intro") : document.getElementById("s" + Math.min(cur, S.length - 1));
@@ -234,6 +264,47 @@ function drum() {
 }
 const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(drum); } };
 addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
+
+// ---------- overview map ----------
+const POS = [[39.6837,-75.7497],[40.6440,-74.0740],[40.7013,-74.0132],[40.7158,-73.9970],[40.7130,-74.0132],[40.7536,-73.9832],[40.7626,-73.9737],[40.7587,-73.9787],[40.7594,-73.9777],[40.7013,-74.0132]];
+const rPath = [[40.7031,-74.0129],[40.7073,-74.0130],[40.7106,-74.0110],[40.7134,-74.0069],[40.7191,-74.0002],[40.7243,-73.9977],[40.7305,-73.9925],[40.7359,-73.9906],[40.7413,-73.9893],[40.7455,-73.9886],[40.7496,-73.9880],[40.7553,-73.9871],[40.7600,-73.9841]];
+const DRIVE = [[39.6837,-75.7497],[39.69,-75.62],[39.69,-75.52],[39.75,-75.40],[39.82,-75.25],[39.89,-75.10],[40.00,-74.95],[40.10,-74.82],[40.22,-74.68],[40.35,-74.55],[40.47,-74.42],[40.57,-74.30],[40.63,-74.20],[40.633,-74.12],[40.6440,-74.0740]];
+const FERRY = [[40.6440,-74.0740],[40.6620,-74.0560],[40.6850,-74.0300],[40.7013,-74.0132]];
+const LEGS = [
+  {k:"car",pts:DRIVE,color:"#7a4e32",dash:"10 8"},
+  {k:"ferry",pts:FERRY,color:"#d97036"},
+  {k:"R",pts:rPath.slice(0,5),color:"#e0b100"},
+  {k:"walk",pts:[[40.7191,-74.0002],[40.7158,-73.9970]],color:"#7a1d29",dash:"2 8"},
+  {k:"E",pts:[[40.7158,-73.9970],[40.7209,-74.0052],[40.7126,-74.0099],[40.7130,-74.0132]],color:"#0039a6"},
+  {k:"R",pts:rPath.slice(2,12),color:"#e0b100"},
+  {k:"walk",pts:[[40.7553,-73.9871],[40.7536,-73.9832],[40.7590,-73.9776],[40.7626,-73.9737],[40.7587,-73.9787],[40.7594,-73.9777],[40.7600,-73.9841]],color:"#7a1d29",dash:"2 8"},
+];
+const VIEWS = [["Tudo",[[40.62,-74.10],[40.77,-73.96]]],["Estrada",DRIVE],["Ferry",FERRY],["Chinatown",[[40.700,-74.016],[40.722,-73.995]]],["One World",[[40.708,-74.016],[40.722,-73.995]]],["5ª Avenida",[[40.752,-73.990],[40.764,-73.972]]],["Volta",[[40.640,-74.080],[40.762,-73.982]]]];
+const chipsEl = document.getElementById("chips");
+chipsEl.innerHTML = VIEWS.map(([l], i) => `<button data-v="${i}" class="${i ? "" : "on"}">${l}</button>`).join("");
+let mapObj = null, markers = [];
+if (window.L) {
+  mapObj = L.map("map", { zoomControl: true, scrollWheelZoom: false, dragging: false, touchZoom: false, doubleClickZoom: false, attributionControl: true });
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { maxZoom: 19, subdomains: "abcd",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>' }).addTo(mapObj);
+  for (const g of LEGS) L.polyline(g.pts, { color: g.color, weight: g.k === "car" ? 4 : 6, opacity: .9, dashArray: g.dash, lineCap: "round" }).addTo(mapObj);
+  markers = POS.map((p, i) => i === POS.length - 1 ? null : L.marker(p, { icon: L.divIcon({ className: "", html: `<div class="mk" id="mk${i}">${i + 1}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) })
+    .bindPopup(`<b>${S[i].title}</b><br>${fmt(starts[i])} · ${S[i].pl}<br><a href="#s${i}" data-goto="${i}">Ver o card</a>`).addTo(mapObj));
+  mapObj.fitBounds(VIEWS[0][1], { padding: [20, 20] });
+  const lock = document.getElementById("lock"), unlock = document.getElementById("unlock");
+  const setLive = on => { for (const h of ["dragging", "touchZoom", "doubleClickZoom", "scrollWheelZoom"]) mapObj[h][on ? "enable" : "disable"]();
+    lock.style.display = on ? "none" : ""; unlock.style.display = on ? "block" : "none"; };
+  lock.addEventListener("click", () => setLive(true)); unlock.addEventListener("click", () => setLive(false));
+  chipsEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    chipsEl.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    mapObj.flyToBounds(VIEWS[+b.dataset.v][1], { padding: [30, 30], duration: still ? 0 : .8 }); });
+  document.getElementById("map").addEventListener("click", e => { const a = e.target.closest("[data-goto]"); if (!a) return;
+    e.preventDefault(); document.getElementById("s" + a.dataset.goto).scrollIntoView({ block: "center", behavior: "smooth" }); });
+} else {
+  document.querySelector(".mapw").innerHTML = '<div class="nomap">O mapa precisa de internet pra carregar. Os botões de rota de cada parada continuam funcionando.</div>';
+}
+const markNow = () => { document.querySelectorAll(".mk").forEach(m => m.classList.remove("now")); const m = document.getElementById("mk" + Math.min(cur, POS.length - 2)); if (m && cur >= 0 && cur < S.length) m.classList.add("now"); };
+
 status(); drum(); setInterval(status, 20000);
 
 // snow
