@@ -149,7 +149,7 @@ const S = [
 const IMG = ["saida","estrada","ferry","chinatown","oneworld","bryant","lv","centralpark","rockefeller","bills","volta"];
 const TR = {boat:"t_ferry.png",R:"t_subwayR.png",E:"t_subwayE.png",walk:"t_walk.png"};
 const END = 25 * 60;
-const TODO = ["Mesa pra 6 no Bill's (20h45)","Mesa no café da LV (opcional)","Cartão por aproximação pro metrô (OMNY)","Casacos, luvas e carregador portátil","Salvar este site no celular"];
+const TODO = ["Mesa pra 6 no Bill's (20h45)","Mesa no café da LV (opcional)","Casacos, luvas e carregador portátil","Salvar este site no celular"];
 const mins = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
 const fmt = m => { m = ((m % 1440) + 1440) % 1440; return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`; };
 const dur = m => m >= 1440 ? `${Math.floor(m / 1440)}d ${Math.floor(m % 1440 / 60)}h` : m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}` : `${m} min`;
