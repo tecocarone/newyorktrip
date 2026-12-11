@@ -113,11 +113,11 @@ const IC = {
   boat: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M3 14h18l-2.5 5h-13zM7 13V9h10v4zm3-5V5h4v3z"/></svg>',
   walk: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><circle cx="13" cy="4" r="2"/><path d="M10 8.5l3-1.3 2.4 2.6 2.6.7-.5 1.9-3.3-.9-1-1.1-.9 3.7 2.3 2.2V21h-2v-3.9l-2.4-2.2L9 21H7l2.4-9.7-1.7.8V15H6v-4z"/></svg>'};
 const S = [
- {t:"09:00",title:"Saída — casa das meninas",who:5,pl:"40 Fairway Rd · Newark, DE",legs:[["car","Carro · I-95 → NJ Turnpike → Goethals · ~2h15"]],
+ {t:"08:30",title:"Saída — casa das meninas",who:5,pl:"40 Fairway Rd · Newark, DE",legs:[["car","Carro · I-95 → NJ Turnpike → Goethals · ~2h15"]],
   route:[dir(SG,"driving",HOME),"Rota até o ferry"],mapq:HOME,tip:"Foto do grupo na frente da casa antes de sair: celular apoiado e timer de 10 segundos."},
- {t:"11:15",title:"Estacionar no ferry",who:5,pl:"St. George Ferry Terminal · Staten Island",notes:["Estacionamento municipal ao lado do terminal; confirmem o valor na entrada"],
+ {t:"10:45",title:"Estacionar no ferry",who:5,pl:"St. George Ferry Terminal · Staten Island",notes:["Estacionamento municipal ao lado do terminal; confirmem o valor na entrada"],
   route:[dir(SG,"driving"),"Rota até o estacionamento"],mapq:"St. George Ferry Terminal parking, Staten Island"},
- {t:"11:30",title:"Staten Island Ferry",who:5,pl:"St. George → Whitehall (Manhattan)",legs:[["boat","Grátis · 25 min · barco a cada 30 min"]],
+ {t:"11:00",title:"Staten Island Ferry",who:5,pl:"St. George → Whitehall (Manhattan)",legs:[["boat","Grátis · 25 min · barco a cada 30 min"]],
   notes:["Lado ESQUERDO do barco pra ver a Estátua da Liberdade"],route:[dir("Whitehall Terminal, New York","transit",SG),"Ver travessia"],mapq:SG,
   tip:"A Estátua fica mais perto uns 10 a 15 minutos depois da saída. Na chegada, vão pra frente do barco: o skyline de Lower Manhattan vai crescendo na frente de vocês."},
  {t:"12:15",title:"Almoço em Chinatown",who:1,pl:"Descendo na Canal St",legs:[["R","Whitehall St → Canal St · ~10 min"]],notes:["Tempo livre até ~15h30: Little Italy e SoHo ficam do lado"],
@@ -159,7 +159,7 @@ const starts = S.map(s => mins(s.t));
 
 const legTxt = ([k, t]) => `<div><span class="ic ${k}">${k === "R" || k === "E" ? k : IC[k] || ""}</span>${t}</div>`;
 const intro = `<article class="tk intro" id="intro"><div class="in"><div class="pic"><img class="art" src="img/abertura.jpg" alt="Os seis pulando com o título Nova York"><span class="time">Antes do dia</span></div>
-<div class="body"><h2 id="ih">Falta pouco!</h2><p class="pl" id="ip">Saída sábado, 12 de dezembro, às 9h00</p><div class="cd" id="icd">--</div>
+<div class="body"><h2 id="ih">Falta pouco!</h2><p class="pl" id="ip">Saída sábado, 12 de dezembro, às 8h30</p><div class="cd" id="icd">--</div>
 <div class="crew">${[1,2,3,4,5,6].map(i => `<img src="assets/a${i}.png" alt="${NAMES[i]}" title="${NAMES[i]}">`).join("")}</div>
 <div class="perf"></div><h3 style="font-size:22px">Antes de sair <small id="chkc" style="font:500 14px Figtree;color:var(--mid)"></small></h3><div class="chk" id="chk"></div>
 <div class="links"><a href="https://www.nyc.gov/sifschedule">Horários do ferry<span>nyc.gov</span></a><a href="https://new.mta.info/">Metrô (MTA)<span>avisos de linha</span></a>
@@ -199,7 +199,7 @@ function status() {
   const before = dd > 0 || (dd === 0 && tm < starts[0]);
   const after = dd < -1 || (dd === -1 && n.m >= 300) || (dd <= 0 && tm >= END);
   let lbl, title, c;
-  if (before) { cur = -1; const left = dd * 1440 + starts[0] - tm; lbl = "Contagem regressiva"; title = "Saída às 9h00"; c = dur(left);
+  if (before) { cur = -1; const left = dd * 1440 + starts[0] - tm; lbl = "Contagem regressiva"; title = "Saída às 8h30"; c = dur(left);
     document.getElementById("ih").textContent = dd > 0 ? "Falta pouco!" : "É hoje!"; document.getElementById("icd").textContent = c; }
   else if (after) { cur = S.length; lbl = "Fim da viagem"; title = "Que dia!"; c = "♥";
     document.getElementById("ih").textContent = "Que dia!"; document.getElementById("icd").textContent = "♥"; }
