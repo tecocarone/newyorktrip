@@ -6,7 +6,6 @@
 <title>Sábado em Nova York</title>
 <meta name="claude:search" content="Roteiro ao vivo de um dia em Nova York no Natal, em forma de linha do tempo: cada parada é um card ilustrado que cresce e gira ao chegar no centro da tela, com horário, transporte, botões de mapa e rota, dicas de foto e checklist. No dia, abre na parada do horário atual. Visual noturno marrom, bege e bordô com neve caindo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 /* VOICE: warm, festive, a friend holding the plan on a cold night
@@ -86,26 +85,22 @@ details.tip p{margin:0 0 12px;font-size:15px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 20px;scrollbar-width:none}
 .chips button{flex:none;background:#e7d6bd;color:var(--dark);font:600 14px Figtree;min-height:40px;padding:0 14px;border-radius:999px;border:0;cursor:pointer}
 .chips button.on{background:var(--burg);color:#fff4e6}
-.mapw{position:relative;height:min(62vh,520px);background:#e9dcc6}
-#map{position:absolute;inset:0}
-#map .leaflet-tile-pane{filter:sepia(.5) saturate(.75) hue-rotate(-8deg) brightness(.97)}
-.lock{position:absolute;inset:0;z-index:500;display:grid;place-items:center;background:#3b241822;border:0;cursor:pointer;font:600 15px Figtree;color:var(--dark)}
-.lock span{background:#f6ecddee;padding:10px 18px;border-radius:999px;box-shadow:0 6px 20px #0003}
-.done-map{position:absolute;right:12px;top:12px;z-index:600;background:var(--burg);color:#fff4e6;border:0;border-radius:999px;min-height:40px;padding:0 16px;font:600 14px Figtree;display:none;cursor:pointer}
-.mk{width:30px;height:30px;border-radius:50%;background:var(--burg);color:#fff4e6;border:3px solid #f6ecdd;display:grid;place-items:center;font:700 13px Figtree;box-shadow:0 3px 10px #0006}
-.mk.now{background:var(--gold);color:var(--dark);animation:pulse2 1.4s infinite}
-@keyframes pulse2{50%{box-shadow:0 0 0 10px #d2a85c44}}
-.key{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 20px 16px;font-size:13px;color:var(--mid)}
-.key i{display:inline-block;width:22px;height:0;border-top:4px solid;vertical-align:middle;margin-right:6px}
-.leaflet-popup-content{font:15px/1.4 Figtree}.leaflet-popup-content b{font-family:"DM Serif Display",serif;font-weight:400;font-size:18px}
-.leaflet-popup-content a{color:var(--burg);font-weight:600}
-.nomap{padding:40px 20px;text-align:center;color:var(--mid)}
+.mapw{position:relative}
+.mapv{height:min(68vh,560px);overflow:auto;background:#a9b6b2;overscroll-behavior:contain}
+.mapin{position:relative;width:calc(100% * var(--z,1));transition:width .35s}
+.mapin img{display:block;width:100%;height:auto}
+.here{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:4px solid var(--gold);animation:ring 1.4s infinite;display:none;pointer-events:none}
+@keyframes ring{50%{transform:scale(1.6);opacity:.4}}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px}
+.zoom button{width:44px;height:44px;border-radius:50%;border:0;background:var(--burg);color:#fff4e6;font:700 22px Figtree;cursor:pointer;box-shadow:0 4px 14px #0005}
+.full{display:block;padding:12px 20px 16px;font-weight:600;color:var(--burg)}
 </style>
 <section class="ov" aria-label="Mapa geral da rota">
-  <header><h2>O caminho do dia</h2><p>Toque num trecho pra ampliar. Os traçados do metrô são aproximados.</p></header>
+  <header><h2>O caminho do dia</h2><p>Toque num trecho ou use + e − pra ampliar. O círculo dourado mostra onde vocês deveriam estar agora.</p></header>
   <div class="chips" id="chips"></div>
-  <div class="mapw"><div id="map"></div><button class="lock" id="lock"><span>Toque pra explorar o mapa</span></button><button class="done-map" id="unlock">Pronto</button></div>
-  <div class="key"><span><i style="border-color:#7a4e32;border-top-style:dashed"></i>Carro</span><span><i style="border-color:#d97036"></i>Ferry</span><span><i style="border-color:#e0b100"></i>Metrô R</span><span><i style="border-color:#0039a6"></i>Metrô E</span><span><i style="border-color:#7a1d29;border-top-style:dotted"></i>A pé</span></div>
+  <div class="mapw"><div class="mapv" id="mapv"><div class="mapin" id="mapin"><img src="img/mapa.jpg" alt="Mapa ilustrado de Nova York com a rota do dia: ferry de Staten Island até Whitehall, metrô até Chinatown e One World, metrô até Times Square e caminhada pela 5ª Avenida até o Rockefeller" width="2100" height="2780"><span class="here" id="here"></span></div></div>
+  <div class="zoom"><button id="zin" aria-label="Ampliar">+</button><button id="zout" aria-label="Diminuir">−</button></div></div>
+  <a class="full" href="img/mapa.jpg">Abrir o mapa em tela cheia</a>
 </section>
 <div id="tl"></div>
 
@@ -127,7 +122,6 @@ footer{margin-top:20px;color:#a88c73;font-size:13px}
 </main>
 <div class="now-bar" id="nowbar"><div class="t"><small id="nbl">Agora</small><b id="nbt">—</b></div><span class="c" id="nbc">--</span><button class="btn" id="go">Ir pra agora</button></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const TRIP = "2026-12-12";
@@ -265,45 +259,25 @@ function drum() {
 const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(drum); } };
 addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
 
-// ---------- overview map ----------
-const POS = [[39.6837,-75.7497],[40.6440,-74.0740],[40.7013,-74.0132],[40.7158,-73.9970],[40.7130,-74.0132],[40.7536,-73.9832],[40.7626,-73.9737],[40.7587,-73.9787],[40.7594,-73.9777],[40.7013,-74.0132]];
-const rPath = [[40.7031,-74.0129],[40.7073,-74.0130],[40.7106,-74.0110],[40.7134,-74.0069],[40.7191,-74.0002],[40.7243,-73.9977],[40.7305,-73.9925],[40.7359,-73.9906],[40.7413,-73.9893],[40.7455,-73.9886],[40.7496,-73.9880],[40.7553,-73.9871],[40.7600,-73.9841]];
-const DRIVE = [[39.6837,-75.7497],[39.69,-75.62],[39.69,-75.52],[39.75,-75.40],[39.82,-75.25],[39.89,-75.10],[40.00,-74.95],[40.10,-74.82],[40.22,-74.68],[40.35,-74.55],[40.47,-74.42],[40.57,-74.30],[40.63,-74.20],[40.633,-74.12],[40.6440,-74.0740]];
-const FERRY = [[40.6440,-74.0740],[40.6620,-74.0560],[40.6850,-74.0300],[40.7013,-74.0132]];
-const LEGS = [
-  {k:"car",pts:DRIVE,color:"#7a4e32",dash:"10 8"},
-  {k:"ferry",pts:FERRY,color:"#d97036"},
-  {k:"R",pts:rPath.slice(0,5),color:"#e0b100"},
-  {k:"walk",pts:[[40.7191,-74.0002],[40.7158,-73.9970]],color:"#7a1d29",dash:"2 8"},
-  {k:"E",pts:[[40.7158,-73.9970],[40.7209,-74.0052],[40.7126,-74.0099],[40.7130,-74.0132]],color:"#0039a6"},
-  {k:"R",pts:rPath.slice(2,12),color:"#e0b100"},
-  {k:"walk",pts:[[40.7553,-73.9871],[40.7536,-73.9832],[40.7590,-73.9776],[40.7626,-73.9737],[40.7587,-73.9787],[40.7594,-73.9777],[40.7600,-73.9841]],color:"#7a1d29",dash:"2 8"},
-];
-const VIEWS = [["Tudo",[[40.62,-74.10],[40.77,-73.96]]],["Estrada",DRIVE],["Ferry",FERRY],["Chinatown",[[40.700,-74.016],[40.722,-73.995]]],["One World",[[40.708,-74.016],[40.722,-73.995]]],["5ª Avenida",[[40.752,-73.990],[40.764,-73.972]]],["Volta",[[40.640,-74.080],[40.762,-73.982]]]];
-const chipsEl = document.getElementById("chips");
+// ---------- overview map (illustrated image) ----------
+const MP = {2:[.225,.8638],3:[.5656,.5466],4:[.6556,.4664],5:[.5656,.4819],6:[.7322,.2571],7:[.785,.2073],8:[.7572,.2289],9:[.7894,.243]};
+const MPOS = [null, MP[2], MP[2], MP[4], MP[5], MP[6], MP[7], MP[8], MP[9], MP[3]];
+const VIEWS = [["Tudo",.5,.5,1],["Ferry",.4,.72,1.8],["Lower Manhattan",.6,.5,2.4],["Midtown",.76,.24,2.4]];
+const chipsEl = document.getElementById("chips"), mv = document.getElementById("mapv"), mi = document.getElementById("mapin");
 chipsEl.innerHTML = VIEWS.map(([l], i) => `<button data-v="${i}" class="${i ? "" : "on"}">${l}</button>`).join("");
-let mapObj = null, markers = [];
-if (window.L) {
-  mapObj = L.map("map", { zoomControl: true, scrollWheelZoom: false, dragging: false, touchZoom: false, doubleClickZoom: false, attributionControl: true });
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { maxZoom: 19, subdomains: "abcd",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>' }).addTo(mapObj);
-  for (const g of LEGS) L.polyline(g.pts, { color: g.color, weight: g.k === "car" ? 4 : 6, opacity: .9, dashArray: g.dash, lineCap: "round" }).addTo(mapObj);
-  markers = POS.map((p, i) => i === POS.length - 1 ? null : L.marker(p, { icon: L.divIcon({ className: "", html: `<div class="mk" id="mk${i}">${i + 1}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) })
-    .bindPopup(`<b>${S[i].title}</b><br>${fmt(starts[i])} · ${S[i].pl}<br><a href="#s${i}" data-goto="${i}">Ver o card</a>`).addTo(mapObj));
-  mapObj.fitBounds(VIEWS[0][1], { padding: [20, 20] });
-  const lock = document.getElementById("lock"), unlock = document.getElementById("unlock");
-  const setLive = on => { for (const h of ["dragging", "touchZoom", "doubleClickZoom", "scrollWheelZoom"]) mapObj[h][on ? "enable" : "disable"]();
-    lock.style.display = on ? "none" : ""; unlock.style.display = on ? "block" : "none"; };
-  lock.addEventListener("click", () => setLive(true)); unlock.addEventListener("click", () => setLive(false));
-  chipsEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
-    chipsEl.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-    mapObj.flyToBounds(VIEWS[+b.dataset.v][1], { padding: [30, 30], duration: still ? 0 : .8 }); });
-  document.getElementById("map").addEventListener("click", e => { const a = e.target.closest("[data-goto]"); if (!a) return;
-    e.preventDefault(); document.getElementById("s" + a.dataset.goto).scrollIntoView({ block: "center", behavior: "smooth" }); });
-} else {
-  document.querySelector(".mapw").innerHTML = '<div class="nomap">O mapa precisa de internet pra carregar. Os botões de rota de cada parada continuam funcionando.</div>';
-}
-const markNow = () => { document.querySelectorAll(".mk").forEach(m => m.classList.remove("now")); const m = document.getElementById("mk" + Math.min(cur, POS.length - 2)); if (m && cur >= 0 && cur < S.length) m.classList.add("now"); };
+let z = 1;
+const zoomTo = (nz, fx, fy) => {
+  const cx = fx ?? (mv.scrollLeft + mv.clientWidth / 2) / mi.offsetWidth, cy = fy ?? (mv.scrollTop + mv.clientHeight / 2) / mi.offsetHeight;
+  z = Math.max(1, Math.min(4, nz)); mi.style.transition = still ? "none" : ""; mi.style.setProperty("--z", z);
+  const go = () => mv.scrollTo({ left: cx * mi.offsetWidth - mv.clientWidth / 2, top: cy * mi.offsetHeight - mv.clientHeight / 2, behavior: still ? "auto" : "smooth" });
+  still ? go() : setTimeout(go, 360);
+};
+chipsEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  chipsEl.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); const [, fx, fy, nz] = VIEWS[+b.dataset.v]; zoomTo(nz, fx, fy); });
+document.getElementById("zin").addEventListener("click", () => zoomTo(z + .7));
+document.getElementById("zout").addEventListener("click", () => zoomTo(z - .7));
+const markNow = () => { const h = document.getElementById("here"), p = cur >= 0 && cur < S.length ? MPOS[cur] : null;
+  h.style.display = p ? "block" : "none"; if (p) { h.style.left = p[0] * 100 + "%"; h.style.top = p[1] * 100 + "%"; } };
 
 status(); drum(); setInterval(status, 20000);
 
