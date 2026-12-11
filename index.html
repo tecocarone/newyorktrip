@@ -58,6 +58,7 @@ main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:10px 16px
 .how{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
 .how img{width:120px;height:62px;object-fit:contain;animation:ride 3.4s ease-in-out infinite}
 @keyframes ride{50%{transform:translateX(6px)}}
+.how.solo{grid-template-columns:minmax(0,1fr)}
 .legs div{display:flex;gap:8px;align-items:center;font-weight:500;font-size:15px;margin:3px 0}
 .ic{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 12px Figtree;background:#e7d6bd;color:var(--dark)}
 .ic.R{background:#fccc0a;color:#111}.ic.E{background:#0039a6;color:#fff}
@@ -107,23 +108,22 @@ const map = q => `https://www.google.com/maps/search/?api=1&query=${enc(q)}`;
 const dir = (d, m, o) => `https://www.google.com/maps/dir/?api=1${o ? "&origin=" + enc(o) : ""}&destination=${enc(d)}&travelmode=${m}`;
 const HOME = "40 Fairway Rd, Newark, DE";
 const SG = "St. George Ferry Terminal, Staten Island, NY";
-const IC = {car:"", boat:"", walk:""};
+const IC = {
+  car: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11h1v6h-2v2h-2.5v-2h-7v2H6v-2H4v-6h1zm2.2 0h9.6l-1.1-3.2a.6.6 0 0 0-.6-.4H8.9a.6.6 0 0 0-.6.4zM7 15.2a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm10 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg>',
+  boat: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M3 14h18l-2.5 5h-13zM7 13V9h10v4zm3-5V5h4v3z"/></svg>',
+  walk: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><circle cx="13" cy="4" r="2"/><path d="M10 8.5l3-1.3 2.4 2.6 2.6.7-.5 1.9-3.3-.9-1-1.1-.9 3.7 2.3 2.2V21h-2v-3.9l-2.4-2.2L9 21H7l2.4-9.7-1.7.8V15H6v-4z"/></svg>'};
 const S = [
- {t:"09:00",title:"Saída — casa das meninas",who:5,pl:"40 Fairway Rd · Newark, DE",legs:[["car","Explorer do Nyck · I-95 → NJ Turnpike → Goethals · ~2h15"]],
-  route:[dir(SG,"driving",HOME),"Rota até o ferry"],mapq:HOME,tip:"Foto do grupo com a Explorer antes de sair: celular apoiado no capô e timer de 10 segundos."},
+ {t:"09:00",title:"Saída — casa das meninas",who:5,pl:"40 Fairway Rd · Newark, DE",legs:[["car","Carro · I-95 → NJ Turnpike → Goethals · ~2h15"]],
+  route:[dir(SG,"driving",HOME),"Rota até o ferry"],mapq:HOME,tip:"Foto do grupo na frente da casa antes de sair: celular apoiado e timer de 10 segundos."},
  {t:"11:15",title:"Estacionar no ferry",who:5,pl:"St. George Ferry Terminal · Staten Island",notes:["Estacionamento municipal ao lado do terminal; confirmem o valor na entrada"],
   route:[dir(SG,"driving"),"Rota até o estacionamento"],mapq:"St. George Ferry Terminal parking, Staten Island"},
  {t:"11:30",title:"Staten Island Ferry",who:5,pl:"St. George → Whitehall (Manhattan)",legs:[["boat","Grátis · 25 min · barco a cada 30 min"]],
   notes:["Lado ESQUERDO do barco pra ver a Estátua da Liberdade"],route:[dir("Whitehall Terminal, New York","transit",SG),"Ver travessia"],mapq:SG,
   tip:"A Estátua fica mais perto uns 10 a 15 minutos depois da saída. Na chegada, vão pra frente do barco: o skyline de Lower Manhattan vai crescendo na frente de vocês."},
- {t:"12:15",title:"Almoço em Chinatown",who:1,pl:"Descendo na Canal St",legs:[["R","Whitehall St → Canal St · ~10 min"]],
+ {t:"12:15",title:"Almoço em Chinatown",who:1,pl:"Descendo na Canal St",legs:[["R","Whitehall St → Canal St · ~10 min"]],notes:["Tempo livre até ~15h30: Little Italy e SoHo ficam do lado"],
   route:[dir("Canal St Station, New York","transit","Whitehall St-South Ferry Station"),"Rota de metrô"],mapq:"Chinatown, Manhattan",
   tip:"A Doyers Street, aquela rua curvinha, e as lanternas da Mott Street rendem as melhores fotos do bairro."},
- {t:"14:15",title:"The Vessel",who:2,pl:"20 Hudson Yards · ingresso com horário",legs:[["E","Canal St → 34 St–Penn Station + ~10 min a pé"]],
-  notes:["~US$ 13–14 por pessoa"],route:[dir("Vessel, 20 Hudson Yards, New York","transit"),"Rota até o Vessel"],mapq:"Vessel, 20 Hudson Yards, New York",
-  links:[["Ingressos",`https://www.google.com/search?q=${enc("Vessel Hudson Yards tickets")}`]],
-  tip:"Do chão, fiquem no centro e apontem a câmera pra cima: a colmeia fica simétrica. Lá de cima, tirem uma foto olhando pra baixo pelo vão central."},
- {t:"15:40",title:"One World Observatory",who:3,pl:"117 West St · entrada às 16h00 (reservado)",legs:[["E","34 St–Penn Station → World Trade Center"]],
+ {t:"15:40",title:"One World Observatory",who:3,pl:"117 West St · entrada às 16h00 (reservado)",legs:[["E","Canal St → World Trade Center · ~5 min"]],
   notes:["Pôr do sol ~16h30"],route:[dir("One World Observatory, New York","transit"),"Rota até o One World"],mapq:"One World Observatory, New York",
   tip:"Encostem o celular no vidro e usem roupa escura pra não aparecer reflexo. O melhor momento é logo antes das 16h30, quando a cidade começa a acender."},
  {t:"17:30",title:"Christmas Village",who:4,pl:"Bryant Park · lojinhas até 20h",legs:[["R","Cortlandt St → Times Sq–42 St + ~8 min a pé"]],
@@ -141,15 +141,15 @@ const S = [
   route:[dir("Rockefeller Center Christmas Tree, New York","walking"),"Rota a pé"],mapq:"Rockefeller Center Christmas Tree",
   tip:"Pelo Channel Gardens, os anjos levam o olhar até a árvore. Usem o modo noite e segurem o celular parado uns 3 segundos."},
  {t:"20:45",title:"Jantar no Bill's",who:6,pl:"16 W 51st St · reserva pra 6",route:[dir("Bill's Bar & Burger, 16 W 51st St, New York","walking"),"Rota a pé"],mapq:"Bill's Bar & Burger Rockefeller Center"},
- {t:"22:00",title:"Volta",who:6,pl:"Metrô → ferry das 22h30 → Explorer",legs:[["R","49 St → Whitehall St · ~25 min"],["boat","Ferry 24h · a cada 30 min"],["car","St. George → Newark · chegada ~1h"]],
+ {t:"22:00",title:"Volta",who:6,pl:"Metrô → ferry das 22h30 → carro",legs:[["R","49 St → Whitehall St · ~25 min"],["boat","Ferry 24h · a cada 30 min"],["car","St. George → Newark · chegada ~1h"]],
   route:[dir("Whitehall Terminal, New York","transit"),"Rota até o ferry"],mapq:"Whitehall Terminal, New York",links:[["Rota pra casa",dir(HOME,"driving",SG)]],
   tip:"Na volta, a Estátua iluminada fica do lado direito do barco."}
 ];
 
-const IMG = ["saida","estrada","ferry","chinatown","vessel","oneworld","bryant","lv","centralpark","rockefeller","bills","volta"];
-const TR = {car:"t_car.png",boat:"t_ferry.png",R:"t_subwayR.png",E:"t_subwayE.png",walk:"t_walk.png"};
+const IMG = ["saida","estrada","ferry","chinatown","oneworld","bryant","lv","centralpark","rockefeller","bills","volta"];
+const TR = {boat:"t_ferry.png",R:"t_subwayR.png",E:"t_subwayE.png",walk:"t_walk.png"};
 const END = 25 * 60;
-const TODO = ["Ingressos do Vessel (14h15)","Mesa pra 6 no Bill's (20h45)","Mesa no café da LV (opcional)","Cartão por aproximação pro metrô (OMNY)","Casacos, luvas e carregador portátil","Salvar este site no celular"];
+const TODO = ["Mesa pra 6 no Bill's (20h45)","Mesa no café da LV (opcional)","Cartão por aproximação pro metrô (OMNY)","Casacos, luvas e carregador portátil","Salvar este site no celular"];
 const mins = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
 const fmt = m => { m = ((m % 1440) + 1440) % 1440; return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`; };
 const dur = m => m >= 1440 ? `${Math.floor(m / 1440)}d ${Math.floor(m % 1440 / 60)}h` : m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}` : `${m} min`;
@@ -157,17 +157,17 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)) } catc
 const done = store.get("ny-done") || {}, chk = store.get("ny-chk") || {};
 const starts = S.map(s => mins(s.t));
 
-const legTxt = ([k, t]) => `<div><span class="ic ${k}">${k === "R" || k === "E" ? k : ""}</span>${t}</div>`;
+const legTxt = ([k, t]) => `<div><span class="ic ${k}">${k === "R" || k === "E" ? k : IC[k] || ""}</span>${t}</div>`;
 const intro = `<article class="tk intro" id="intro"><div class="in"><div class="pic"><img class="art" src="img/abertura.jpg" alt="Os seis pulando com o título Nova York"><span class="time">Antes do dia</span></div>
 <div class="body"><h2 id="ih">Falta pouco!</h2><p class="pl" id="ip">Saída sábado, 12 de dezembro, às 9h00</p><div class="cd" id="icd">--</div>
 <div class="crew">${[1,2,3,4,5,6].map(i => `<img src="assets/a${i}.png" alt="${NAMES[i]}" title="${NAMES[i]}">`).join("")}</div>
 <div class="perf"></div><h3 style="font-size:22px">Antes de sair <small id="chkc" style="font:500 14px Figtree;color:var(--mid)"></small></h3><div class="chk" id="chk"></div>
 <div class="links"><a href="https://www.nyc.gov/sifschedule">Horários do ferry<span>nyc.gov</span></a><a href="https://new.mta.info/">Metrô (MTA)<span>avisos de linha</span></a>
-<a href="https://www.oneworldobservatory.com/plan-your-visit/">One World<span>ingresso das 16h</span></a><a href="https://www.instagram.com/glacenewyork/">Glace<span>onde está o truck</span></a></div></div></div></article>`;
+<a href="https://www.oneworldobservatory.com/plan-your-visit/">One World<span>reserva das 16h</span></a><a href="https://www.instagram.com/glacenewyork/">Glace<span>onde está o truck</span></a></div></div></div></article>`;
 const card = (s, i) => `<article class="tk" id="s${i}"><div class="in"><div class="pic"><img class="art" src="img/${IMG[i]}.jpg" alt="${s.title}" loading="lazy">
 <span class="time">${fmt(starts[i])}</span><span class="badge">Agora</span><img class="guide" src="assets/a${s.who}.png" alt="Guia: ${NAMES[s.who]}" title="Guia: ${NAMES[s.who]}"></div>
 <div class="body"><h2>${s.title}</h2><p class="pl">${s.pl}</p>
-${s.legs ? `<div class="perf"></div><div class="how"><img src="img/${TR[s.legs[0][0]]}" alt="" aria-hidden="true"><div class="legs">${s.legs.map(legTxt).join("")}</div></div>` : ""}
+${s.legs ? `<div class="perf"></div><div class="how${TR[s.legs[0][0]] ? "" : " solo"}">${TR[s.legs[0][0]] ? `<img src="img/${TR[s.legs[0][0]]}" alt="" aria-hidden="true">` : ""}<div class="legs">${s.legs.map(legTxt).join("")}</div></div>` : ""}
 ${(s.notes || []).map(n => `<div class="note">${n}</div>`).join("")}
 ${s.tip ? `<details class="tip"><summary>Dica de foto</summary><p>${s.tip}</p></details>` : ""}
 <div class="row"><a class="btn p" href="${s.route[0]}">${s.route[1]}</a><a class="btn g" href="${map(s.mapq)}">Ver no mapa</a>
